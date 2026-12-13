@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yamunanagar Sky Calendar — Weather, Live Solar &amp; 130EQ Guide</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141b30;--line:#28324f;--ink:#e8ecf7;--mute:#98a3c0;--acc:#ffc857;--ok:#4ade80;--mid:#fbbf24;--bad:#f87171;--sky:#8fd3ff;--sun:#ff9f43}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif;padding:12px;max-width:740px;margin-inline:auto}
+h1{font-size:20px;margin:4px 0}h2{font-size:18px;margin:0}h3{font-size:14px;color:var(--acc);margin:18px 0 6px}
+p{margin:4px 0}.m{color:var(--mute);font-size:13px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc)}
+.top{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.lg{display:flex;gap:6px}.lg button{padding:5px 12px;font-size:13px}.lg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0 8px}
+.nav button{padding:6px 16px}.nav b{font-size:17px}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.g span{text-align:center;color:var(--mute);font-size:12px}
+.g button{padding:4px 2px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.g button.sel{border-color:var(--acc);background:#2a2a3d}
+.g button.ev{background:#2b2440}
+.g small{font-size:13px}.g i{font-style:normal;font-size:10px;letter-spacing:1px}
+#day{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.big{border-color:var(--acc)}
+.sun-box{border-color:rgba(255,159,67,.45);background:linear-gradient(180deg,rgba(255,159,67,.06),var(--card) 90px)}
+.row{padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.row b{display:block}.t{color:var(--sky);font-size:14px}
+.prob{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.p-hi{background:rgba(74,222,128,.14);color:var(--ok);border-color:rgba(74,222,128,.35)}
+.p-md{background:rgba(251,191,36,.14);color:var(--mid);border-color:rgba(251,191,36,.35)}
+.p-lo{background:rgba(248,113,113,.14);color:var(--bad);border-color:rgba(248,113,113,.35)}
+.eq{margin-top:5px;padding:5px 8px;background:rgba(143,211,255,.07);border-left:2px solid var(--sky);border-radius:4px;font-size:12.5px;color:#cfe7ff}
+.wx-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.wx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px}
+.wx-stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px}
+.wx-stat strong{display:block;font-size:14px;color:var(--ink)}
+.warn{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);font-size:12.5px;color:#fde68a}
+.danger{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);font-size:12.5px;color:#fecaca}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pick-chip{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:8px;padding:4px 8px;font-size:12.5px}
+details.eq-guide{margin-top:10px}
+details.eq-guide summary,details.sun-det summary{cursor:pointer;font-weight:700;color:var(--acc);list-style:none}
+details.eq-guide summary::-webkit-details-marker,details.sun-det summary::-webkit-details-marker{display:none}
+.eq-list{margin:8px 0 0;padding-left:18px;font-size:13.5px}
+.eq-list li{margin:5px 0}
+.tag-mini{font-size:11px;color:var(--mute);margin-left:4px}
+.band-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.band-tabs button{padding:4px 9px;font-size:12px;border-radius:8px}
+.band-tabs button.act{border-color:var(--sun);color:var(--sun);background:rgba(255,159,67,.14)}
+.solar-stage{display:flex;flex-direction:column;align-items:center;background:#050812;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
+.solar-stage img{width:100%;max-width:340px;aspect-ratio:1/1;object-fit:contain;border-radius:8px;background:#000;display:block}
+.solar-cap{font-size:12px;color:var(--mute);text-align:center;margin-top:6px}
+.ar-wrap{margin-top:10px;overflow-x:auto}
+.ar-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.ar-tbl th,.ar-tbl td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.ar-tbl th{color:var(--sun);font-weight:700;font-size:12px}
+.ar-tbl tr:last-child td{border-bottom:0}
+.mag-hot{color:var(--bad);font-weight:700}
+.mag-med{color:var(--mid);font-weight:700}
+.link-sm{color:var(--sky);text-decoration:none;font-size:12px}
+.link-sm:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="top">
+  <button id="wxRef" style="padding:5px 10px;font-size:13px">🔄 Refresh Live Data</button>
+  <div class="lg"><button id="en">English</button><button id="hi">हिंदी</button></div>
+</div>
+<h1 id="h1">🔭 Yamunanagar Sky Calendar</h1>
+<p class="m" id="sub">AstroMaster 130EQ + लाइव मौसम व सोलर वेदर। तारीख़ पर टैप करें।</p>
+
+<details class="box eq-guide" id="guideBox"></details>
+
+<div class="nav"><button id="prev" aria-label="Previous month">‹</button><b id="mt"></b><button id="next" aria-label="Next month">›</button></div>
+<div class="g" id="grid"></div>
+<p class="m" id="key">★ ख़ास इवेंट · ● कंजंक्शन · चाँद का फेज़ · ✨/⛅/☁️ मौसम (16 दिन)</p>
+<div id="day" aria-live="polite"><p class="m">Loading…</p></div>
+
+<script>
+window.onerror=function(msg,src,line){
+  var el=document.getElementById('day');
+  if(el)el.innerHTML='<div class="box danger"><b>Script Error:</b> '+msg+' (line '+line+')</div>';
+};
+
+const LAT=30.13, LON=77.27;
+const EV={"2026-12-13": {"hi": ["जेमिनिड उल्का वर्षा (चरम रात)", "रात 10:00 से भोर तक, बिना टेलीस्कोप के देखें। चाँद जल्दी डूब जाता है।"], "en": ["Geminid meteor shower (peak night)", "10 PM until dawn, naked eye. The Moon sets early."]}, "2026-12-14": {"hi": ["जेमिनिड उल्का वर्षा (अब भी तेज़)", "IMO के अनुसार चरम शाम लगभग 7:30; चाँद डूबने के बाद और अच्छी।"], "en": ["Geminids (still strong)", "IMO puts the maximum near 7:30 PM; better after moonset."]}, "2027-01-03": {"hi": ["क्वाड्रेंटिड उल्का वर्षा; शुक्र सूरज से सबसे दूर", "रात 2:00 से सुबह 5:45 (4 जनवरी की भोर)। शुक्र भोर में पूर्व में।"], "en": ["Quadrantid meteors; Venus at greatest elongation", "2:00 to 5:45 AM (dawn of 4 Jan). Venus in the eastern dawn sky."]}, "2027-02-03": {"hi": ["बुध देखने का अच्छा मौक़ा (शाम)", "सूर्यास्त के 30–45 मिनट बाद, पश्चिम में नीचे।"], "en": ["Good chance to see Mercury (evening)", "30–45 minutes after sunset, low in the west."]}, "2027-02-06": {"hi": ["वलयाकार सूर्य ग्रहण", "भारत से नहीं दिखेगा।"], "en": ["Annular solar eclipse", "Not visible from India."]}, "2027-02-11": {"hi": ["बृहस्पति ऑपोज़िशन", "पूरी रात; साल का सबसे बड़ा और चमकीला बृहस्पति।"], "en": ["Jupiter at opposition", "All night; Jupiter at its biggest and brightest."]}, "2027-02-19": {"hi": ["मंगल ऑपोज़िशन", "पूरी रात; आधी रात के बाद सबसे ऊँचा। 65x–130x पर देखें।"], "en": ["Mars at opposition", "All night; highest after midnight. Use 65x–130x."]}, "2027-02-20": {"hi": ["उपच्छाया चंद्र ग्रहण", "रात 2:43 से सुबह 6:42, चरम 4:43 (21 फ़रवरी)। असर बहुत हल्का।"], "en": ["Penumbral lunar eclipse", "2:43 to 6:42 AM, maximum 4:43 (21 Feb). Very faint shading."]}, "2027-03-16": {"hi": ["बुध देखने का अच्छा मौक़ा (भोर)", "17 मार्च को सूर्योदय से पहले, पूर्व में नीचे।"], "en": ["Good chance to see Mercury (dawn)", "Before sunrise on 17 March, low in the east."]}, "2027-04-22": {"hi": ["लिरिड उल्का वर्षा", "रात 12:00 से भोर तक; तेज़ चाँदनी।"], "en": ["Lyrid meteor shower", "Midnight to dawn; strong moonlight."]}, "2027-05-05": {"hi": ["एटा एक्वेरिड उल्का वर्षा", "रात 3:00 से भोर तक, पूर्व में।"], "en": ["Eta Aquariid meteor shower", "3 AM to dawn, toward the east."]}, "2027-05-28": {"hi": ["बुध देखने का अच्छा मौक़ा (शाम)", "सूर्यास्त के 30–45 मिनट बाद, पश्चिम में नीचे।"], "en": ["Good chance to see Mercury (evening)", "30–45 minutes after sunset, low in the west."]}, "2027-07-15": {"hi": ["बुध देखने का अच्छा मौक़ा (भोर)", "16 जुलाई को सूर्योदय से पहले, पूर्व में नीचे।"], "en": ["Good chance to see Mercury (dawn)", "Before sunrise on 16 July, low in the east."]}, "2027-07-30": {"hi": ["दक्षिणी डेल्टा एक्वेरिड", "रात 1:00 से भोर तक।"], "en": ["Southern Delta Aquariids", "1 AM to dawn."]}, "2027-08-02": {"hi": ["आंशिक सूर्य ग्रहण ⚠️", "लगभग शाम 3:53 से 5:02, चरम 4:29; सूरज का लगभग 6–8% ढकेगा। सिर्फ़ टेलीस्कोप के मुँह पर प्रमाणित सोलर फ़िल्टर लगाकर देखें; फ़ाइंडर ढक दें।"], "en": ["Partial solar eclipse ⚠️", "About 3:53 to 5:02 PM, maximum 4:29; roughly 6–8% of the Sun covered. Use only a certified solar filter over the front of the tube; cap the finder."]}, "2027-08-12": {"hi": ["पर्सिड उल्का वर्षा (चरम)", "चाँद डूबने के बाद, लगभग रात 1:00 से भोर तक।"], "en": ["Perseid meteor shower (peak)", "After moonset, about 1 AM to dawn."]}, "2027-09-24": {"hi": ["बुध देखने का अच्छा मौक़ा (शाम)", "सूर्यास्त के तुरंत बाद, पश्चिम में बहुत नीचे।"], "en": ["Good chance to see Mercury (evening)", "Just after sunset, very low in the west."]}, "2027-09-28": {"hi": ["नेपच्यून ऑपोज़िशन", "आधी रात के आसपास; छोटा नीला बिंदु।"], "en": ["Neptune at opposition", "Around midnight; a tiny blue dot."]}, "2027-10-17": {"hi": ["शनि ऑपोज़िशन", "पूरी रात; छल्ले और टाइटन देखने का सबसे अच्छा समय।"], "en": ["Saturn at opposition", "All night; best time for the rings and Titan."]}, "2027-10-21": {"hi": ["ओरायनिड उल्का वर्षा", "रात 1:00 से भोर तक; चाँदनी।"], "en": ["Orionid meteor shower", "1 AM to dawn; moonlit."]}, "2027-11-04": {"hi": ["बुध देखने का अच्छा मौक़ा (भोर)", "5 नवंबर को सूर्योदय से पहले, पूर्व में।"], "en": ["Good chance to see Mercury (dawn)", "Before sunrise on 5 November, in the east."]}, "2027-11-17": {"hi": ["लियोनिड उल्का वर्षा", "रात 2:00 से भोर तक; चाँदनी।"], "en": ["Leonid meteor shower", "2 AM to dawn; moonlit."]}, "2027-11-30": {"hi": ["यूरेनस ऑपोज़िशन", "आधी रात के आसपास, वृषभ में।"], "en": ["Uranus at opposition", "Around midnight, in Taurus."]}, "2027-12-14": {"hi": ["जेमिनिड उल्का वर्षा", "रात भर; पूर्णिमा के कारण कम दिखेंगी।"], "en": ["Geminid meteor shower", "All night; the full Moon hides many."]}, "2027-12-22": {"hi": ["अर्सिड उल्का वर्षा", "रात 2:00 से भोर तक।"], "en": ["Ursid meteor shower", "2 AM to dawn."]}};
+
+const DSO_EN=[["M42 Orion Nebula", "Bright gas cloud with the 4 Trapezium stars"], ["M1 Crab Nebula", "Very faint supernova remnant (hard)"], ["M78 Nebula", "Faint haze around two stars"], ["M8 Lagoon Nebula", "Misty cloud with a star cluster"], ["M20 Trifid Nebula", "Faint nebula near the Lagoon"], ["M17 Omega (Swan) Nebula", "Swan-like shape"], ["M16 Eagle Nebula", "Star cluster with faint haze"], ["M57 Ring Nebula", "Tiny smoke ring; use 65x"], ["M27 Dumbbell Nebula", "Dumbbell-shaped planetary nebula"], ["M31 Andromeda Galaxy", "Hazy oval, with M32 beside it"], ["M33 Triangulum Galaxy", "Very faint; needs a rural dark sky"], ["M81 and M82 galaxies", "Two galaxies in one view"], ["M65 and M66 (Leo)", "Faint elongated smudges"], ["M104 Sombrero Galaxy", "Small elongated glow"], ["M51 Whirlpool Galaxy", "Two hazy cores"], ["M45 Pleiades", "Blue star cluster; use 20 mm"], ["Double Cluster (Perseus)", "Two rich clusters side by side"], ["M36, M37, M38", "Three clusters in Auriga"], ["M35", "Large cluster in Gemini"], ["M41", "Cluster below Sirius"], ["M44 Beehive", "Many scattered stars"], ["M67", "Rich old cluster"], ["M3", "Globular cluster"], ["M5", "Bright globular cluster"], ["M13 Hercules Cluster", "Large globular cluster"], ["M92", "Globular cluster"], ["M6 and M7", "Clusters near the Scorpion’s tail, low in the south"], ["M22", "Large globular cluster"], ["M11 Wild Duck", "Very dense cluster"], ["M15", "Bright globular cluster"], ["M2", "Globular cluster"], ["Mizar (Big Dipper)", "Double star"], ["Gamma Leonis", "Golden double star"], ["Albireo", "Gold and blue pair"], ["Almach (Gamma Andromedae)", "Orange and blue pair"], ["Castor", "Two white stars; 65x or more"]];
+
+const DSO_BASE=[88,30,36,72,42,74,52,68,76,86,28,66,46,56,42,95,92,86,88,86,90,74,78,82,86,76,84,82,84,80,76,96,94,96,95,94];
+const PL_BASE={Ve:97,Ju:96,Sa:94,Ma:92,Me:72,Ur:64,Ne:50};
+
+const EQ_PL={
+  Me:{hi:'10 mm (65x) या 10 mm + 2x Barlow (130x) · केवल सूर्यास्त के बाद / सूर्योदय से पहले देखें',en:'10 mm (65x) or 10 mm + 2x Barlow (130x) · Observe strictly after sunset / before sunrise'},
+  Ve:{hi:'10 mm (65x) या 2x Barlow (130x) + Moon/ND या #80A ब्लू फ़िल्टर (चकाचौंध कम करने को)',en:'10 mm (65x) or 2x Barlow (130x) + Moon/ND or #80A Blue filter to cut glare'},
+  Ma:{hi:'6 mm आईपीस (108x) या 10 mm + 2x Barlow (130x) + #21 ऑरेंज/#25 रेड फ़िल्टर · अच्छी कोलिमेशन ज़रूरी',en:'6 mm eyepiece (108x) or 10 mm + 2x Barlow (130x) + #21 Orange/#25 Red filter · Good collimation needed'},
+  Ju:{hi:'10 mm (65x) से 4 चाँद; बादलों की पट्टियों हेतु 6 mm (108x) या 10 mm + 2x Barlow (130x) + #80A ब्लू फ़िल्टर',en:'10 mm (65x) for 4 moons; 6 mm (108x) or 10 mm + 2x Barlow (130x) + #80A Blue filter for cloud belts'},
+  Sa:{hi:'10 mm (65x) + 2x Barlow (130x) या 6 mm Goldline आईपीस (108x) · 20 मिनट ट्यूब कूल-डाउन करें',en:'10 mm (65x) + 2x Barlow (130x) or 6 mm Goldline eyepiece (108x) · Cool down tube 20 min'},
+  Ur:{hi:'20 mm + स्काई ऐप (Stellarium) से ढूँढें, फिर 10 mm + 2x Barlow (130x) पर नीली-हरी डिस्क देखें',en:'Locate with 20 mm + Stellarium app, then switch to 10 mm + 2x Barlow (130x) for blue-green disc'},
+  Ne:{hi:'20 mm + स्काई ऐप (स्टार-हॉपिंग), फिर 10 mm + 2x Barlow (130x) · साफ़, कम धुंध वाला आसमान चाहिए',en:'Locate via star-hopping (20 mm + sky app), then 10 mm + 2x Barlow (130x) · Needs clear, low-haze sky'}
+};
+
+const EQ_DSO=[
+  {hi:'स्टॉक 20 mm (32x) पूरा नेबुला; 10 mm (65x) ट्रेपेज़ियम · UHC फ़िल्टर से डिटेल दोगुनी दिखेगी',en:'Stock 20 mm (32x) full nebula; 10 mm (65x) Trapezium · UHC filter greatly boosts contrast'},
+  {hi:'32 mm Plössl या 20 mm + UHC फ़िल्टर + अंधेरा ग्रामीण आसमान (शहर में बहुत कठिन)',en:'32 mm Plössl or 20 mm + UHC filter + dark rural sky (very tough in city glow)'},
+  {hi:'32 mm Plössl या 20 mm + अंधेरा आसमान (रिफ़्लेक्शन नेबुला पर UHC फ़िल्टर न लगाएँ)',en:'32 mm Plössl or 20 mm + dark sky (do not use UHC filter on reflection nebulae)'},
+  {hi:'32 mm Plössl (20x) या 20 mm + UHC / O-III फ़िल्टर',en:'32 mm Plössl (20x) or 20 mm + UHC / O-III filter'},
+  {hi:'20 mm + UHC फ़िल्टर + 20 मिनट डार्क एडैप्टेशन (लाल टॉर्च उपयोग करें)',en:'20 mm + UHC filter + 20 min dark adaptation (use red flashlight)'},
+  {hi:'20 mm (32x) + UHC / O-III फ़िल्टर (फ़िल्टर से हंस का आकार साफ़ उभरता है)',en:'20 mm (32x) + UHC / O-III filter (reveals the swan shape clearly)'},
+  {hi:'20 mm से तारा-गुच्छ दिखेगा; हल्की गैस देखने के लिए UHC फ़िल्टर + अंधेरा आसमान ज़रूरी',en:'20 mm shows the cluster; UHC filter + dark sky needed to detect nebulosity'},
+  {hi:'20 mm से ढूँढें, फिर 10 mm (65x) या 6 mm (108x) + UHC फ़िल्टर',en:'Find with 20 mm, then switch to 10 mm (65x) or 6 mm (108x) + UHC filter'},
+  {hi:'20 mm या 10 mm (65x) + UHC / O-III फ़िल्टर',en:'20 mm or 10 mm (65x) + UHC / O-III filter'},
+  {hi:'32 mm Plössl (20x, सबसे अच्छा वाइड व्यू) या स्टॉक 20 mm · कोई फ़िल्टर न लगाएँ',en:'32 mm Plössl (20x, widest bright view) or stock 20 mm · No filter'},
+  {hi:'32 mm Plössl (20x) + गाँव जैसा अंधेरा आसमान (शहर की रोशनी में न दिखने जैसा)',en:'32 mm Plössl (20x) + rural dark sky (washed out in city light pollution)'},
+  {hi:'32 mm Plössl या 20 mm (दोनों गैलेक्सी एक साथ) + स्काई ऐप से स्टार-हॉपिंग',en:'32 mm Plössl or 20 mm (both galaxies in one view) + star-hop with sky app'},
+  {hi:'20 mm + 20 मिनट डार्क एडैप्टेशन + अमावस्या के पास अंधेरी जगह',en:'20 mm + 20 min dark adaptation + moonless dark site'},
+  {hi:'20 mm या 10 mm (65x) · साफ़ दक्षिणी क्षितिज और कम धुंध ज़रूरी',en:'20 mm or 10 mm (65x) · Needs clean southern horizon and low haze'},
+  {hi:'20 mm + अंधेरा आसमान (शहर में सिर्फ़ दो धुंधले केंद्र दिखेंगे, बिना फ़िल्टर के देखें)',en:'20 mm + dark sky (only two faint cores in suburbs; use no filter)'},
+  {hi:'32 mm Plössl (20x, पूरा गुच्छा एक फ्रेम में) या स्टॉक 20 mm',en:'32 mm Plössl (20x, entire cluster fits) or stock 20 mm'},
+  {hi:'32 mm Plössl या स्टॉक 20 mm (वाइड-फ़ील्ड)',en:'32 mm Plössl or stock 20 mm (wide field)'},
+  {hi:'स्टॉक 20 mm (तीनों गुच्छों के लिए); M37 के बारीक तारों हेतु 10 mm (65x)',en:'Stock 20 mm for all three; 10 mm (65x) to resolve M37 finely'},
+  {hi:'32 mm Plössl या स्टॉक 20 mm',en:'32 mm Plössl or stock 20 mm'},
+  {hi:'स्टॉक 20 mm (32x) — सीरियस के ठीक नीचे आसानी से मिलता है',en:'Stock 20 mm (32x) — easy star-hop directly below Sirius'},
+  {hi:'32 mm Plössl (20x, सबसे शानदार) या स्टॉक 20 mm',en:'32 mm Plössl (20x, best wide framing) or stock 20 mm'},
+  {hi:'20 mm (32x) या 10 mm (65x)',en:'20 mm (32x) or 10 mm (65x)'},
+  {hi:'20 mm से ढूँढें, फिर 10 mm (65x) या 6 mm (108x) से तारे अलग करें',en:'Locate with 20 mm, resolve stars with 10 mm (65x) or 6 mm (108x)'},
+  {hi:'10 mm (65x) या 10 mm + 2x Barlow (130x)',en:'10 mm (65x) or 10 mm + 2x Barlow (130x)'},
+  {hi:'10 mm (65x) या 6 mm / 2x Barlow (108x–130x) — किनारों के तारे चमकते हैं',en:'10 mm (65x) or 6 mm / 2x Barlow (108x–130x) — resolves outer stars'},
+  {hi:'10 mm (65x) या 6 mm (108x)',en:'10 mm (65x) or 6 mm (108x)'},
+  {hi:'32 mm Plössl या स्टॉक 20 mm · दक्षिणी क्षितिज साफ़ होना चाहिए',en:'32 mm Plössl or stock 20 mm · Clear southern horizon needed'},
+  {hi:'20 mm से ढूँढें, 10 mm (65x) पर बहुत विशाल और चमकीला दिखता है',en:'Locate with 20 mm; looks rich and bright at 10 mm (65x)'},
+  {hi:'10 mm (65x) या 6 mm (108x) — बहुत घना गुच्छ',en:'10 mm (65x) or 6 mm (108x) — dense cluster'},
+  {hi:'10 mm (65x) या 10 mm + 2x Barlow (130x)',en:'10 mm (65x) or 10 mm + 2x Barlow (130x)'},
+  {hi:'10 mm (65x)',en:'10 mm (65x)'},
+  {hi:'स्टॉक 20 mm (32x) या 10 mm (65x) — अतिरिक्त फ़िल्टर की ज़रूरत नहीं',en:'Stock 20 mm (32x) or 10 mm (65x) — no extra filter needed'},
+  {hi:'10 mm + 2x Barlow (130x) या 6 mm · करीबी जोड़े के लिए अच्छी कोलिमेशन ज़रूरी',en:'10 mm + 2x Barlow (130x) or 6 mm · Good collimation required for tight split'},
+  {hi:'स्टॉक 20 mm (32x) या 10 mm (65x) — सुनहरा-नीला रंग साफ़ दिखता है',en:'Stock 20 mm (32x) or 10 mm (65x) — vivid gold-blue color contrast'},
+  {hi:'10 mm (65x) या 6 mm (108x)',en:'10 mm (65x) or 6 mm (108x)'},
+  {hi:'10 mm (65x) या 10 mm + 2x Barlow (130x) · अच्छी कोलिमेशन से दोनों तारे साफ़ अलग होंगे',en:'10 mm (65x) or 10 mm + 2x Barlow (130x) · Well-collimated optics split cleanly'}
+];
+
+const SOLAR_BANDS=[
+  {
+    id:'mix',
+    label:{hi:'🌈 Mix (211/193/171 Å)',en:'🌈 Mix (211/193/171 Å)'},
+    url:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_211193171.jpg',
+    hiRes:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_211193171.jpg',
+    fallback:'https://services.swpc.noaa.gov/images/animations/suvi/primary/195/latest.png',
+    cap:{hi:'NASA SDO मल्टी-बैंड कंपोज़िट (AIA 211+193+171 Å EUV): एक्टिव रीजन, मैग्नेटिक लूप और कोरोना एक साथ।',en:'NASA SDO Multi-band Composite (AIA 211+193+171 Å EUV): Active regions, magnetic loops & corona combined.'}
+  },
+  {
+    id:'xuv',
+    label:{hi:'⚡ Flare / Hot EUV (131 Å)',en:'⚡ Flare / Hot EUV (131 Å)'},
+    url:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0131.jpg',
+    hiRes:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0131.jpg',
+    fallback:'https://services.swpc.noaa.gov/images/animations/suvi/primary/094/latest.png',
+    cap:{hi:'NASA SDO AIA 131 Å (लगभग 1 करोड़ °C प्लाज़्मा, सॉफ़्ट एक्स-रे किनारा): सक्रिय सोलर फ्लेयर्स चमकीले दिखते हैं।',en:'NASA SDO AIA 131 Å (~10M K plasma, soft X-ray edge): Highlights intense active solar flare regions.'}
+  },
+  {
+    id:'euv304',
+    label:{hi:'🔥 Prominence (304 Å)',en:'🔥 Prominence (304 Å)'},
+    url:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0304.jpg',
+    hiRes:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0304.jpg',
+    fallback:'https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png',
+    cap:{hi:'NASA SDO AIA 304 Å (क्रोमोस्फ़ियर): सूर्य के किनारों पर उठती लपटें (Prominences) और फ़िलामेंट्स।',en:'NASA SDO AIA 304 Å (Chromosphere): Solar prominences on the limb and dark filaments.'}
+  },
+  {
+    id:'hmi',
+    label:{hi:'⚫ Sunspots (HMI)',en:'⚫ Sunspots (HMI)'},
+    url:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIC.jpg',
+    hiRes:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg',
+    fallback:'https://services.swpc.noaa.gov/images/synoptic-map.jpg',
+    cap:{hi:'NASA SDO HMI (व्हाइट-लाइट ऑप्टिकल): यही सनस्पॉट्स AstroMaster 130EQ + प्रमाणित फ्रंट सोलर फ़िल्टर से दिखते हैं।',en:'NASA SDO HMI (White-light optical): Shows the exact sunspots visible with AstroMaster 130EQ + certified front solar filter.'}
+  },
+  {
+    id:'soho',
+    label:{hi:'💫 SOHO CME (LASCO C2)',en:'💫 SOHO CME (LASCO C2)'},
+    url:'https://soho.nascom.nasa.gov/data/realtime/c2/512/latest.jpg',
+    hiRes:'https://soho.nascom.nasa.gov/data/realtime/c2/1024/latest.jpg',
+    fallback:'https://soho.nascom.nasa.gov/data/realtime/c3/512/latest.jpg',
+    cap:{hi:'NASA/ESA SOHO LASCO C2 कोरोनाग्राफ़: सूर्य की डिस्क को ढककर बाहर निकलते सौर तूफ़ान (CME) दिखाता है।',en:'NASA/ESA SOHO LASCO C2 Coronagraph: Blocks the solar disc to reveal erupting Coronal Mass Ejections (CMEs).'}
+  }
+];
+
+let L='hi';try{L=localStorage.getItem('lang')||'hi';}catch(e){}
+const S=(hi,en)=>L==='hi'?hi:en;
+const MN_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MN=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+const DIR_EN=['north','north-east','east','south-east','south','south-west','west','north-west'];
+const DIR=['उत्तर','उत्तर-पूर्व','पूर्व','दक्षिण-पूर्व','दक्षिण','दक्षिण-पश्चिम','पश्चिम','उत्तर-पश्चिम'];
+const MOON=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+const PL_EN={Me:'Mercury',Ve:'Venus',Ma:'Mars',Ju:'Jupiter',Sa:'Saturn',Ur:'Uranus',Ne:'Neptune'};
+const TIP_EN={Sa:'Rings and Titan; use 65x–130x',Ju:'4 big moons and cloud belts',Ma:'Red disc; look for the polar cap at 130x',Ve:'Shows phases like the Moon',Me:'Low, small phase. Point the telescope only after sunset',Ur:'Tiny blue-green dot; find with a sky app',Ne:'Very tiny blue dot; find with a sky app'};
+const TIP={Sa:'छल्ले और टाइटन; 65x–130x पर',Ju:'4 बड़े चाँद और बादलों की पट्टियाँ',Ma:'लाल डिस्क; 130x पर ध्रुवीय टोपी खोजें',Ve:'चाँद जैसी कलाएँ (फेज़)',Me:'नीचे, छोटा फेज़। सूरज डूबने के बाद ही टेलीस्कोप घुमाएँ',Ur:'छोटा हरा-नीला बिंदु; स्काई ऐप से ढूँढें',Ne:'बहुत छोटा नीला बिंदु; स्काई ऐप से ढूँढें'};
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const valOr=(v,def)=>(v===undefined||v===null)?def:v;
+
+let D=null, cur, sel;
+let WX={ready:false,err:false,current:null,hourly:{},aqHourly:{},updated:null};
+let SOLAR={ready:false,err:false,regions:[],regDate:null,xrayNow:null,xrayPeak:null,scales:null,kp:null,imgStamp:Date.now()};
+let activeBand='mix';
+
+function getTodayKey(){
+  const n=new Date();
+  return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+}
+
+function tm(m){
+  if(m==null)return '—';
+  const h=(12+Math.floor(m/60))%24,mi=m%60,c=`${h%12||12}:${pad(mi)}`;
+  if(L==='en')return `${c} ${h<12?'AM':'PM'}`;
+  const w=h<4?'रात':h<12?'सुबह':h<16?'दोपहर':h<20?'शाम':'रात';
+  return w+' '+c;
+}
+function moonIcon(el){return MOON[Math.floor((el+22.5)/45)%8];}
+
+function isoHourFor(k,m){
+  const parts=k.split('-').map(Number);
+  const tot=720+m, dayAdd=Math.floor(tot/1440), hr=Math.floor((tot%1440)/60);
+  const dt=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+dayAdd));
+  return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth()+1)}-${pad(dt.getUTCDate())}T${pad(hr)}:00`;
+}
+
+function wmoText(code){
+  if(code==null)return S('अज्ञात','Unknown');
+  if(code===0)return S('साफ़ आसमान','Clear sky');
+  if(code<=2)return S('हल्के बादल','Partly cloudy');
+  if(code===3)return S('घने बादल','Overcast');
+  if(code===45||code===48)return S('कोहरा / धुंध','Fog / Haze');
+  if(code<=57)return S('बूंदाबांदी','Drizzle');
+  if(code<=67)return S('बारिश','Rain');
+  if(code<=77)return S('बर्फ़/ओले','Snow/Sleet');
+  if(code<=82)return S('बौछारें','Rain showers');
+  return S('आंधी-तूफ़ान','Thunderstorm');
+}
+
+function wxEmoji(summary){
+  if(!summary)return '';
+  if(summary.rainP>=45)return '🌧️';
+  if(summary.minVis<2.5)return '🌫️';
+  if(summary.cc<=20)return '✨';
+  if(summary.cc<=55)return '⛅';
+  return '☁️';
+}
+
+function fluxToClass(f){
+  if(typeof f!=='number'||f<=0)return null;
+  if(f<1e-7)return {cls:'A'+(f/1e-8).toFixed(1),lvl:0};
+  if(f<1e-6)return {cls:'B'+(f/1e-7).toFixed(1),lvl:0};
+  if(f<1e-5)return {cls:'C'+(f/1e-6).toFixed(1),lvl:1};
+  if(f<1e-4)return {cls:'M'+(f/1e-5).toFixed(1),lvl:2};
+  return {cls:'X'+(f/1e-4).toFixed(1),lvl:3};
+}
+
+function parseSolarLoc(loc){
+  if(!loc)return '—';
+  const m=String(loc).trim().match(/^([NS])(\d+)([EW])(\d+)$/i);
+  if(!m)return loc;
+  const ns=m[1].toUpperCase()==='N'?S('उ','N'):S('द','S');
+  const ew=m[3].toUpperCase()==='E'?S('पू','E'):S('प','W');
+  return `${loc.toUpperCase()} (${ns}-${ew})`;
+}
+
+function safeJson(url){
+  return fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(()=>null);
+}
+
+async function loadSolar(){
+  SOLAR.imgStamp=Date.now();
+  const base='https://services.swpc.noaa.gov';
+  try{
+    const res=await Promise.all([
+      safeJson(`${base}/json/solar_regions.json`),
+      safeJson(`${base}/json/goes/primary/xrays-6-hour.json`),
+      safeJson(`${base}/products/noaa-scales.json`),
+      safeJson(`${base}/products/noaa-planetary-k-index.json`)
+    ]);
+    const regData=res[0], xrayData=res[1], scaleData=res[2], kpData=res[3];
+    let anyOk=false;
+    if(Array.isArray(regData)&&regData.length){
+      const latestDate=regData.reduce((mx,x)=>x.observed_date&&x.observed_date>mx?x.observed_date:mx,'');
+      SOLAR.regDate=latestDate||null;
+      const seen=new Set();
+      SOLAR.regions=regData
+        .filter(x=>(!latestDate||x.observed_date===latestDate)&&x.region)
+        .filter(x=>{if(seen.has(x.region))return false;seen.add(x.region);return true;})
+        .sort((a,b)=>((b.x_flare_probability||0)*100+(b.m_flare_probability||0)*10+(b.area||0)) - ((a.x_flare_probability||0)*100+(a.m_flare_probability||0)*10+(a.area||0)));
+      anyOk=true;
+    }
+    if(Array.isArray(xrayData)){
+      const longBand=xrayData.filter(x=>x.energy==='0.1-0.8nm'&&typeof x.flux==='number'&&x.flux>0);
+      if(longBand.length){
+        SOLAR.xrayNow=fluxToClass(longBand[longBand.length-1].flux);
+        const peakFlux=Math.max.apply(null,longBand.map(x=>x.flux));
+        SOLAR.xrayPeak=fluxToClass(peakFlux);
+        anyOk=true;
+      }
+    }
+    if(scaleData&&typeof scaleData==='object'){
+      SOLAR.scales=scaleData;
+      anyOk=true;
+    }
+    if(Array.isArray(kpData)&&kpData.length>1){
+      const last=kpData[kpData.length-1];
+      const raw=Array.isArray(last)?last[1]:valOr(last.Kp,last.kp);
+      const val=parseFloat(raw);
+      if(!isNaN(val))SOLAR.kp=+val.toFixed(1);
+      anyOk=true;
+    }
+    SOLAR.ready=anyOk;
+    SOLAR.err=!anyOk;
+  }catch(e){
+    SOLAR.err=true;
+  }
+}
+
+async function loadWeather(){
+  const wxUrl=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FKolkata&forecast_days=16&current=temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,weather_code&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,precipitation_probability,weather_code`;
+  const aqUrl=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FKolkata&forecast_days=5&hourly=pm2_5,aerosol_optical_depth`;
+  try{
+    const res=await Promise.all([safeJson(wxUrl),safeJson(aqUrl)]);
+    const d1=res[0], d2=res[1];
+    WX.hourly={};WX.aqHourly={};WX.current=null;WX.err=false;
+    if(d1&&d1.hourly){
+      const h=d1.hourly;
+      WX.current=d1.current||null;
+      for(let i=0;i<h.time.length;i++){
+        WX.hourly[h.time[i]]={
+          temp:h.temperature_2m[i],
+          rh:h.relative_humidity_2m[i],
+          dew:h.dew_point_2m[i],
+          cc:h.cloud_cover[i],
+          cLow:h.cloud_cover_low[i],
+          cMid:h.cloud_cover_mid[i],
+          cHigh:h.cloud_cover_high[i],
+          vis:h.visibility[i],
+          wind:h.wind_speed_10m[i],
+          rainP:valOr(h.precipitation_probability[i],0),
+          code:h.weather_code[i]
+        };
+      }
+      WX.ready=true;WX.updated=new Date();
+    }else{WX.err=true;}
+    if(d2&&d2.hourly){
+      const a=d2.hourly;
+      for(let i=0;i<a.time.length;i++){
+        WX.aqHourly[a.time[i]]={pm25:a.pm2_5[i],aod:a.aerosol_optical_depth[i]};
+      }
+    }
+  }catch(e){WX.err=true;}
+}
+
+async function loadAllLive(){
+  $('wxRef').textContent=S('⏳ लाइव डेटा...','⏳ Loading Live...');
+  await Promise.all([loadWeather(), loadSolar()]);
+  $('wxRef').textContent=S('🔄 मौसम व सोलर अपडेट','🔄 Refresh Weather & Solar');
+  if(D&&sel){grid();show(sel);}
+}
+
+function getNightWx(k,r){
+  if(!WX.ready)return null;
+  const sMin=r.dk?r.dk[0]:420, eMin=r.dk?r.dk[1]:1020;
+  const pts=[], aqPts=[];
+  let bestHr=null, bestScore=999;
+  for(let m=sMin;m<=eMin;m+=60){
+    const iso=isoHourFor(k,m), w=WX.hourly[iso];
+    if(w){
+      pts.push({m,w});
+      const sc=w.cc+(w.vis<4000?40:0)+w.rainP*0.5;
+      if(sc<bestScore){bestScore=sc;bestHr=m;}
+    }
+    if(WX.aqHourly[iso])aqPts.push(WX.aqHourly[iso]);
+  }
+  if(!pts.length)return null;
+  const avg=fn=>pts.reduce((a,x)=>a+fn(x.w),0)/pts.length;
+  const minDewSpread=Math.min.apply(null,pts.map(x=>x.w.temp-x.w.dew));
+  const minVis=Math.min.apply(null,pts.map(x=>x.w.vis))/1000;
+  const avgVis=avg(w=>w.vis)/1000;
+  const cc=Math.round(avg(w=>w.cc));
+  const cLow=Math.round(avg(w=>w.cLow));
+  const cMid=Math.round(avg(w=>w.cMid));
+  const cHigh=Math.round(avg(w=>w.cHigh));
+  const rh=Math.round(avg(w=>w.rh));
+  const wind=Math.round(avg(w=>w.wind));
+  const rainP=Math.max.apply(null,pts.map(x=>x.w.rainP));
+  const minT=Math.round(Math.min.apply(null,pts.map(x=>x.w.temp)));
+  const maxT=Math.round(Math.max.apply(null,pts.map(x=>x.w.temp)));
+  const pm25=aqPts.length?Math.round(aqPts.reduce((a,x)=>a+(x.pm25||0),0)/aqPts.length):null;
+  const aod=aqPts.length?+(aqPts.reduce((a,x)=>a+(x.aod||0),0)/aqPts.length).toFixed(2):null;
+
+  let score=100 - cc*0.85 - rainP*0.4;
+  if(minVis<1.5)score-=45; else if(minVis<4)score-=25; else if(avgVis<8)score-=12;
+  if(aod!=null&&aod>0.6)score-=18; else if(aod!=null&&aod>0.35)score-=8;
+  if(wind>20)score-=10;
+  score=Math.round(clamp(score,0,99));
+
+  return {cc,cLow,cMid,cHigh,rh,wind,rainP,minT,maxT,minVis:+minVis.toFixed(1),avgVis:+avgVis.toFixed(1),minDewSpread:+minDewSpread.toFixed(1),pm25,aod,bestHr,score};
+}
+
+function calcVis(isPlanet, keyOrIdx, kind, alt, moonIl, moonHard, k, bestMin){
+  let score=isPlanet?valOr(PL_BASE[keyOrIdx],75):valOr(DSO_BASE[keyOrIdx],60);
+  const bright=(isPlanet&&['Ve','Ju','Sa','Ma'].indexOf(keyOrIdx)>=0)||(!isPlanet&&(kind==='d'||[15,16,20].indexOf(keyOrIdx)>=0));
+  const faint=(!isPlanet&&(kind==='n'||kind==='g'))||(isPlanet&&(keyOrIdx==='Ur'||keyOrIdx==='Ne'));
+
+  if(alt<12)score-=24;
+  else if(alt<20)score-=13;
+  else if(alt<30)score-=6;
+  else if(alt>=50)score+=3;
+
+  let reasons=[];
+  if(!isPlanet&&(kind==='n'||kind==='g')){
+    if(moonHard){score-=(16+Math.round(moonIl*0.26));reasons.push(S('चाँदनी','moonlight'));}
+    else if(moonIl>55){score-=Math.round((moonIl-55)*0.15);}
+  }else if(!isPlanet&&kind==='c'&&moonHard){
+    score-=Math.round(moonIl*0.1);
+  }else if(isPlanet&&(keyOrIdx==='Ur'||keyOrIdx==='Ne')&&moonIl>70){
+    score-=6;
+  }
+
+  const iso=isoHourFor(k,bestMin);
+  const w=WX.ready?WX.hourly[iso]:null;
+  const aq=WX.ready?WX.aqHourly[iso]:null;
+
+  if(!w){
+    return {pct:Math.round(clamp(score,5,97)),hasWx:false,reason:reasons.join(', ')};
+  }
+
+  const effCloud=bright
+    ? Math.min(100,Math.max(w.cc*0.75,w.cLow*0.95+w.cMid*0.65+w.cHigh*0.25))
+    : Math.min(100,Math.max(w.cc*0.95,w.cLow*1.0+w.cMid*0.85+w.cHigh*0.55));
+  const cloudF=Math.max(0.03,1-(effCloud/100)*0.95);
+  if(effCloud>=60)reasons.push(S(`बादल ${w.cc}%`,`clouds ${w.cc}%`));
+  else if(effCloud>=30)reasons.push(S(`हल्के बादल ${w.cc}%`,`partly cloudy ${w.cc}%`));
+
+  const visKm=w.vis/1000;
+  let visF=1;
+  if(visKm<1){visF=0.06;reasons.push(S('घना कोहरा','dense fog'));}
+  else if(visKm<3){visF=0.28;reasons.push(S('कोहरा/धुंध','fog/mist'));}
+  else if(visKm<6){visF=bright?0.78:0.55;reasons.push(S('कम विज़िबिलिटी','low visibility'));}
+  else if(visKm<10){visF=bright?0.93:0.80;}
+
+  let hazeF=1;
+  if(aq&&aq.aod!=null){
+    if(aq.aod>0.8){hazeF=bright?0.75:0.35;reasons.push(S('भारी धुंध/स्मॉग','heavy haze/smog'));}
+    else if(aq.aod>0.5){hazeF=bright?0.88:0.60;if(faint)reasons.push(S('धुंध (AOD)','haze (AOD)'));}
+    else if(aq.aod>0.32&&faint){hazeF=0.82;}
+  }
+
+  let rainF=1;
+  if(w.rainP>=65){rainF=0.12;reasons.push(S('बारिश की संभावना','rain likely'));}
+  else if(w.rainP>=35){rainF=0.58;reasons.push(S('हल्की बारिश संभव','possible rain'));}
+
+  let windF=1;
+  if(w.wind>=22&&(isPlanet||kind==='d')){windF=0.88;reasons.push(S('तेज़ हवा','windy'));}
+
+  let pct=Math.round(clamp(score,5,98)*cloudF*visF*hazeF*rainF*windF);
+  if(w.cc>=95||visKm<0.5||w.rainP>=80)pct=Math.min(pct,5);
+  pct=clamp(pct,0,99);
+  return {pct,hasWx:true,reason:reasons.slice(0,2).join(' · ')};
+}
+
+function probClass(p){return p>=70?'p-hi':p>=40?'p-md':'p-lo';}
+
+function renderSolarInner(){
+  const b=SOLAR_BANDS.find(x=>x.id===activeBand)||SOLAR_BANDS[0];
+  const curSc=(SOLAR.scales&&SOLAR.scales['0'])?SOLAR.scales['0']:null;
+  const rSc=(curSc&&curSc.R&&curSc.R.Scale!=null)?curSc.R.Scale:'0';
+  const sSc=(curSc&&curSc.S&&curSc.S.Scale!=null)?curSc.S.Scale:'0';
+  const gSc=(curSc&&curSc.G&&curSc.G.Scale!=null)?curSc.G.Scale:'0';
+  const maxScale=Math.max(+rSc||0,+sSc||0,+gSc||0,SOLAR.xrayNow?SOLAR.xrayNow.lvl:0);
+  const badgeCls=maxScale>=2?'p-lo':maxScale===1?'p-md':'p-hi';
+  const statusTxt=maxScale>=2?S('उच्च सौर गतिविधि','High Solar Activity'):maxScale===1?S('मध्यम गतिविधि','Moderate Activity'):S('शांत / सामान्य','Quiet / Normal');
+
+  const totalSpots=SOLAR.regions.reduce((a,x)=>a+(Number(x.number_spots)||0),0);
+
+  let metricsHTML='';
+  if(SOLAR.err){
+    metricsHTML=`<p class="m">⚠️ ${S('NOAA SWPC लाइव डेटा लोड नहीं हो सका (नेटवर्क जाँचें), लेकिन नीचे लाइव NASA SDO/SOHO इमेज देख सकते हैं।','NOAA SWPC JSON failed to load (check network), but live NASA SDO/SOHO imagery is available below.')}</p>`;
+  }else if(!SOLAR.ready){
+    metricsHTML=`<p class="m">⏳ ${S('NOAA SWPC से लाइव सनस्पॉट व एक्स-रे डेटा लोड हो रहा है…','Loading live sunspots &amp; X-ray flux from NOAA SWPC…')}</p>`;
+  }else{
+    metricsHTML=`<div class="wx-grid">
+      <div class="wx-stat">${S('GOES X-Ray फ़्लक्स','GOES X-Ray Flux')}<strong>${SOLAR.xrayNow?SOLAR.xrayNow.cls:'—'}</strong><span class="m">${S('6h पीक','6h peak')}: ${SOLAR.xrayPeak?SOLAR.xrayPeak.cls:'—'}</span></div>
+      <div class="wx-stat">${S('NOAA स्टॉर्म स्केल','NOAA Storm Scales')}<strong>R${rSc} · S${sSc} · G${gSc}</strong><span class="m">${S('रेडियो · विकिरण · भू-चुंबकीय','Radio · Rad · Geomag')}</span></div>
+      <div class="wx-stat">${S('एक्टिव रीजन / स्पॉट','Active Regions / Spots')}<strong>${SOLAR.regions.length} AR · ${totalSpots} ${S('स्पॉट','spots')}</strong><span class="m">${SOLAR.regDate?S('अपडेट','Date')+': '+SOLAR.regDate:''}</span></div>
+      <div class="wx-stat">${S('भू-चुंबकीय Kp इंडेक्स','Planetary Kp Index')}<strong>${SOLAR.kp!=null?'Kp '+SOLAR.kp:'—'}</strong><span class="m">${SOLAR.kp>=5?S('सौर तूफ़ान सक्रिय','Geomagnetic storm'):S('सामान्य स्तर','Quiet–Unsettled')}</span></div>
+    </div>`;
+  }
+
+  let arHTML='';
+  if(SOLAR.ready){
+    if(!SOLAR.regions.length){
+      arHTML=`<p class="m" style="margin-top:8px">✨ ${S('आज सूर्य की डिस्क पर कोई बड़ा सक्रिय सनस्पॉट रीजन (AR) दर्ज नहीं है।','No major numbered active sunspot regions (AR) currently reported on the solar disc.')}</p>`;
+    }else{
+      const rows=SOLAR.regions.slice(0,10).map(rg=>{
+        const mc=rg.mag_class||'—';
+        const mCls=/Delta/i.test(mc)?'mag-hot':/Gamma/i.test(mc)?'mag-med':'';
+        const cP=valOr(rg.c_flare_probability,'—'), mP=valOr(rg.m_flare_probability,'—'), xP=valOr(rg.x_flare_probability,'—');
+        return `<tr>
+          <td><b>AR ${rg.region}</b></td>
+          <td>${parseSolarLoc(rg.location)}</td>
+          <td>${valOr(rg.number_spots,'—')} <span class="m">(${valOr(rg.area,0)})</span></td>
+          <td class="${mCls}">${mc}</td>
+          <td>C:${cP}% · M:${mP}% · X:${xP}%</td>
+        </tr>`;
+      }).join('');
+      arHTML=`<div class="ar-wrap">
+        <p class="m" style="margin-bottom:4px"><b>${S('सक्रिय सनस्पॉट रीजन (NOAA SWPC)','Active Sunspot Regions (NOAA SWPC)')}:</b></p>
+        <table class="ar-tbl">
+          <thead><tr>
+            <th>${S('रीजन','Region')}</th>
+            <th>${S('स्थिति (सूर्य पर)','Location')}</th>
+            <th>${S('स्पॉट (क्षेत्र)','Spots (Area)')}</th>
+            <th>${S('मैग्नेटिक','Mag Class')}</th>
+            <th>${S('फ्लेयर चांस','Flare Prob')}</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    }
+  }
+
+  const tabs=SOLAR_BANDS.map(x=>`<button type="button" data-band="${x.id}" class="${x.id===b.id?'act':''}">${x.label[L]}</button>`).join('');
+  const imgSrc=`${b.url}?t=${SOLAR.imgStamp}`;
+  const fbSrc=`${b.fallback}?t=${SOLAR.imgStamp}`;
+
+  return `<div class="wx-head">
+      <b>☀️ ${S('लाइव सोलर वेदर (NASA SDO · SOHO · NOAA)','Live Solar Weather (NASA SDO · SOHO · NOAA)')}</b>
+      <span class="prob ${badgeCls}">${statusTxt}</span>
+    </div>
+    ${metricsHTML}
+    <div class="band-tabs">${tabs}</div>
+    <div class="solar-stage">
+      <img id="solarImg" src="${imgSrc}" data-fb="${fbSrc}" alt="Live Sun" loading="lazy" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}">
+      <div id="solarCap" class="solar-cap">${b.cap[L]} <a id="solarHi" class="link-sm" href="${b.hiRes}" target="_blank" rel="noopener">↗ ${S('फ़ुल HD','Full HD')}</a></div>
+    </div>
+    ${arHTML}
+    <div class="danger">⚠️ <b>${S('130EQ सोलर सुरक्षा','130EQ Solar Safety')}:</b> ${S('सनस्पॉट देखने के लिए केवल टेलीस्कोप के आगे के 130 mm मुँह पर ISO 12312-2 प्रमाणित सोलर फ़िल्टर लगाएँ और फ़ाइंडरस्कोप ढक दें। EUV/X-Ray बैंड केवल स्पेस सैटेलाइट से ही दिखते हैं।','Only observe sunspots with a certified ISO 12312-2 full-aperture 130 mm front solar filter and capped finder. EUV/X-ray bands are space-satellite only.')}</div>`;
+}
+
+function renderSolarBox(k){
+  const todayKey=getTodayKey();
+  if(k===todayKey){
+    return `<div class="box sun-box">${renderSolarInner()}</div>`;
+  }
+  let fcEntry=null;
+  if(SOLAR.scales){
+    const idxs=['1','2','3'];
+    for(let i=0;i<idxs.length;i++){
+      const item=SOLAR.scales[idxs[i]];
+      if(item&&item.DateStamp===k){fcEntry=item;break;}
+    }
+  }
+  let fcStrip='';
+  if(fcEntry){
+    const rMin=(fcEntry.R&&fcEntry.R.MinorProb!=null)?fcEntry.R.MinorProb:'—';
+    const rMaj=(fcEntry.R&&fcEntry.R.MajorProb!=null)?fcEntry.R.MajorProb:'—';
+    const sP=(fcEntry.S&&fcEntry.S.Prob!=null)?fcEntry.S.Prob:'—';
+    const gS=(fcEntry.G&&fcEntry.G.Scale!=null)?fcEntry.G.Scale:'0';
+    fcStrip=`<p style="margin-bottom:6px">📡 <b>${S('NOAA 3-दिन स्पेस वेदर पूर्वानुमान','NOAA 3-Day Space Weather Forecast')} (${k}):</b> ${S('रेडियो ब्लैकआउट (R1–R2)','Radio Blackout (R1–R2)')}: <b>${rMin}%</b> · R3+: <b>${rMaj}%</b> · ${S('रेडिएशन स्टॉर्म (S1+)','Radiation (S1+)')}: <b>${sP}%</b> · ${S('भू-चुंबकीय','Geomag')}: <b>G${gS}</b></p>`;
+  }
+  return `<div class="box sun-box">
+    ${fcStrip}
+    <details class="sun-det">
+      <summary>☀️ ${S('आज का लाइव सोलर वेदर व सनस्पॉट इमेज देखें (NASA SDO / SOHO / NOAA) ▾','View Today’s Live Solar Weather &amp; Sunspots (NASA SDO / SOHO / NOAA) ▾')}</summary>
+      <p class="m" style="margin:6px 0">${S('नोट: सनस्पॉट और सैटेलाइट फ़ोटो केवल आज (रियल-टाइम) के लिए लाइव होते हैं; भविष्य के दिनों के सनस्पॉट पहले से तय नहीं होते।','Note: Live sunspots and satellite imagery reflect the current real-time Sun; future sunspots cannot be predicted far ahead.')}</p>
+      ${renderSolarInner()}
+    </details>
+  </div>`;
+}
+
+function renderGuide(){
+  $('guideBox').innerHTML=`<summary>🛠️ ${S('AstroMaster 130EQ के लिए ज़रूरी इक्विपमेंट व एक्सेसरीज़ गाइड (खोलें/बंद करें)','AstroMaster 130EQ Equipment &amp; Accessories Guide (Toggle)')}</summary>
+  <p class="m" style="margin-top:6px">${S('बॉक्स में मिलने वाले 20 mm (32.5x) और 10 mm (65x) आईपीस शुरुआती हैं। इस कैलेंडर के सभी ग्रहों और डीप-स्काई ऑब्जेक्ट्स को साफ़ देखने के लिए ये एक्सेसरीज़ सबसे उपयोगी हैं:','The included 20 mm (32.5x) and 10 mm (65x) eyepieces are starter optics. To get the best views of all targets in this calendar, prioritize these upgrades:')}</p>
+  <ul class="eq-list">
+    <li><b>${S('2x Achromatic Barlow Lens (1.25", Multi-Coated)','2x Achromatic Barlow Lens (1.25", Multi-Coated)')}:</b> ${S('आपके 10 mm आईपीस को 130x बना देता है — शनि के छल्ले, बृहस्पति की पट्टियाँ, मंगल और कैस्टर जैसे दोहरे तारों के लिए सबसे ज़रूरी।','Turns your 10 mm into 130x — essential for Saturn’s rings, Jupiter’s cloud belts, Mars, and tight double stars like Castor.')}</li>
+    <li><b>${S('32 mm Plössl Eyepiece (1.25")','32 mm Plössl Eyepiece (1.25")')}:</b> ${S('20x पर चौड़ा और चमकीला दृश्य देता है — एंड्रोमेडा (M31), कृत्तिका (M45), डबल क्लस्टर और ऑब्जेक्ट ढूँढने के लिए बेस्ट।','Gives a bright, wide 20x field — ideal for M31 Andromeda, M45 Pleiades, Double Cluster, and locating faint DSOs.')}</li>
+    <li><b>${S('6 mm Planetary Eyepiece (66° Goldline / Plössl)','6 mm Planetary Eyepiece (66° Goldline / Plössl)')}:</b> ${S('108x पर आरामदायक आई-रिलीफ़ के साथ ग्रह, चाँद के गड्ढे और रिंग नेबुला (M57) के लिए।','Crisp 108x with comfortable eye relief for planets, lunar craters, and M57 Ring Nebula.')}</li>
+    <li><b>${S('Cheshire Collimation Eyepiece / Laser Collimator','Cheshire Collimation Eyepiece / Laser Collimator')}:</b> ${S('130EQ एक f/5 न्यूटोनियन है; मिरर एलाइनमेंट (कोलिमेशन) के बिना ग्रह और तारे धुंधले दिखते हैं।','The 130EQ is an f/5 Newtonian; proper mirror collimation is critical for sharp planetary views.')}</li>
+    <li><b>${S('1.25" UHC (Ultra High Contrast) Nebula Filter','1.25" UHC (Ultra High Contrast) Nebula Filter')}:</b> ${S('यमुनानगर की लाइट पॉल्यूशन में M42, M8, M17, M27, M57 जैसे नेबुला को साफ़ उभारता है (गैलेक्सी पर उपयोग न करें)।','Dramatically boosts emission/planetary nebulae (M42, M8, M17, M27, M57) under suburban skies (do not use on galaxies).')}</li>
+    <li><b>${S('Moon / Variable Polarizing Filter (1.25")','Moon / Variable Polarizing Filter (1.25")')}:</b> ${S('आधे से ज़्यादा चमकीले चाँद और शुक्र की चकाचौंध कम कर गड्ढे साफ़ दिखाता है।','Reduces glare on bright Moon phases and Venus for sharper crater contrast.')}</li>
+    <li><b>${S('Dew Shield + लाल LED टॉर्च (Red Flashlight)','Dew Shield + Red LED Flashlight')}:</b> ${S('सर्दियों (दिसंबर–फ़रवरी) में ओस से सेकेंडरी मिरर बचाती है (फोम शीट से घर पर भी बना सकते हैं); लाल रोशनी नाइट-विज़न बचाती है।','Prevents winter dew on the secondary mirror (easy DIY foam wrap); red light preserves dark adaptation for faint DSOs.')}</li>
+    <li><b>${S('ISO 12312-2 फ्रंट सोलर फ़िल्टर (सनस्पॉट्स व 2 अगस्त 2027 ग्रहण हेतु)','ISO 12312-2 Front Solar Filter (Sunspots &amp; 2 Aug 2027 Eclipse)')}:</b> ${S('केवल टेलीस्कोप के आगे के 130 mm मुँह पर लगने वाला प्रमाणित फ़िल्टर ही उपयोग करें; कभी भी आईपीस सोलर फ़िल्टर न लगाएँ।','Only use a certified full-aperture front filter over the 130 mm opening; never use eyepiece solar filters.')}</li>
+  </ul>`;
+}
+
+function grid(){
+  const y=cur[0], m=cur[1];
+  $('mt').textContent=S(MN,MN_EN)[m]+' '+y;
+  let h=S(['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat']).map(x=>`<span>${x}</span>`).join('');
+  h+='<span></span>'.repeat(new Date(y,m,1).getDay());
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+    const k=`${y}-${pad(m+1)}-${pad(d)}`,r=D.days[k];
+    if(!r){h+=`<span>${d}</span>`;continue;}
+    const nw=getNightWx(k,r);
+    const mark=(EV[k]?'★':'')+(r.c.length?'●':'')+(nw?wxEmoji(nw):'');
+    h+=`<button data-k="${k}" class="${k===sel?'sel':''} ${EV[k]?'ev':''}" aria-label="${d} ${S(MN,MN_EN)[m]}"><small>${d}</small><span>${moonIcon(r.el)}</span><i>${mark||'&nbsp;'}</i></button>`;
+  }
+  $('grid').innerHTML=h;
+  $('prev').disabled=y===2026&&m===11;
+  $('next').disabled=y===2027&&m===11;
+}
+
+const win=a=>`${tm(a[0])} – ${tm(a[1])}`;
+const best=a=>S(`सबसे अच्छा ${tm(a[2])}, ${DIR[a[3]]} दिशा, ${a[4]}° ऊँचाई`,`Best ${tm(a[2])}, ${DIR_EN[a[3]]}, ${a[4]}° high`);
+
+function rowHTML(name, timeStr, desc, vis, eqText){
+  const badge=`<span class="prob ${probClass(vis.pct)}">${vis.pct}%${vis.hasWx?'':'*'}</span>`;
+  const reasonLine=vis.reason?`<div class="m">📌 ${S('प्रभाव','Factors')}: ${vis.reason}</div>`:'';
+  return `<div class="row">
+    <div class="row-head"><b>${name}</b>${badge}</div>
+    <span class="t">${timeStr}</span>
+    <div class="m">${desc}</div>
+    ${reasonLine}
+    <div class="eq">🔭 <b>130EQ:</b> ${eqText}</div>
+  </div>`;
+}
+
+function renderWeatherBox(k,r,nw){
+  const isToday=k===getTodayKey();
+  if(WX.err){
+    return `<div class="box"><p>☁️ ${S('लाइव मौसम लोड नहीं हो सका (ऑफ़लाइन या नेटवर्क समस्या)। नीचे खगोलीय अनुमान* दिख रहा है।','Could not load live weather (offline or network issue). Showing astronomical estimates* below.')}</p></div>`;
+  }
+  if(!WX.ready){
+    return `<div class="box"><p class="m">⏳ ${S('Open-Meteo (ECMWF/NOAA) और Copernicus CAMS से मौसम डेटा लोड हो रहा है…','Loading live weather from Open-Meteo (ECMWF/NOAA) &amp; Copernicus CAMS…')}</p></div>`;
+  }
+  if(!nw){
+    return `<div class="box">
+      <div class="wx-head"><b>🛰️ ${S('मौसम पूर्वानुमान उपलब्ध नहीं (16 दिन से आगे)','Weather forecast unavailable (beyond 16 days)')}</b></div>
+      <p class="m">${S('लाइव सैटेलाइट/मौसम डेटा आज से अगले 16 दिनों तक मिलता है। नीचे दिए गए प्रतिशत (*) केवल ऊँचाई, चाँदनी और AstroMaster 130EQ की क्षमता पर आधारित खगोलीय अनुमान हैं।','Live weather forecasts cover the next 16 days. Percentages marked (*) below are clear-sky astronomical estimates for AstroMaster 130EQ.')}</p>
+    </div>`;
+  }
+
+  const verdict=nw.score>=72
+    ? S('उत्तम रात — टेलीस्कोप बाहर निकालें!','Great night — take the telescope out!')
+    : nw.score>=45
+    ? S('ठीक-ठाक रात — चमकीले ग्रह व क्लस्टर चुनें','Fair night — stick to bright planets & clusters')
+    : S('ख़राब मौसम — बादल, कोहरा या धुंध ज़्यादा','Poor conditions — heavy clouds, fog, or haze');
+
+  let curStrip='';
+  if(isToday&&WX.current){
+    const c=WX.current;
+    curStrip=`<p class="m" style="margin-bottom:6px">📍 <b>${S('अभी यमुनानगर में','Now in Yamunanagar')}:</b> ${wmoText(c.weather_code)} · ${Math.round(c.temperature_2m)}°C · ${S('बादल','Clouds')} ${c.cloud_cover}% · ${S('नमी','RH')} ${c.relative_humidity_2m}% · ${S('हवा','Wind')} ${Math.round(c.wind_speed_10m)} km/h</p>`;
+  }
+
+  let warnings=[];
+  if(nw.minDewSpread<=2.5)warnings.push(S('💧 ओस (Dew) का उच्च ख़तरा: सेकेंडरी मिरर पर नमी जम सकती है — Dew Shield लगाएँ।','💧 High Dew Risk: Secondary mirror may fog up — use a dew shield.'));
+  if(nw.wind>=18)warnings.push(S(`💨 तेज़ हवा (${nw.wind} km/h): CG-3 माउंट पर 130x में कंपन हो सकता है; ट्राइपॉड के पैर छोटे रखें।`,`💨 Breezy (${nw.wind} km/h): CG-3 mount may vibrate at 130x; keep tripod legs retracted.`));
+  if(nw.pm25!=null&&nw.pm25>=120)warnings.push(S(`🌫️ अधिक स्मॉग/धुंध (PM2.5: ${nw.pm25} µg/m³): हल्की गैलेक्सी/नेबुला मुश्किल होंगे, ग्रह व दोहरे तारे बेहतर दिखेंगे।`,`🌫️ Heavy haze/smog (PM2.5: ${nw.pm25} µg/m³): Faint DSOs will struggle; focus on planets & double stars.`));
+
+  const aqStat=nw.aod!=null
+    ? `<div class="wx-stat">${S('धुंध / AQI (CAMS)','Haze / Air (CAMS)')}<strong>AOD ${nw.aod} · PM2.5 ${nw.pm25}</strong></div>`
+    : `<div class="wx-stat">${S('धुंध (CAMS)','Haze (CAMS)')}<strong>${S('5 दिन तक उपलब्ध','5-day limit')}</strong></div>`;
+
+  return `<div class="box">
+    <div class="wx-head">
+      <b>🛰️ ${S('उस रात का मौसम (Open-Meteo + ESA CAMS)','Tonight’s Sky Weather (Open-Meteo + ESA CAMS)')}</b>
+      <span class="prob ${probClass(nw.score)}">${S('स्कोर','Score')}: ${nw.score}/100</span>
+    </div>
+    ${curStrip}
+    <p><b>${verdict}</b> ${nw.bestHr!=null?`<span class="m">· ${S('सबसे साफ़ समय लगभग','Clearest around')} ${tm(nw.bestHr)}</span>`:''}</p>
+    <div class="wx-grid">
+      <div class="wx-stat">${S('बादल (औसत)','Cloud Cover')}<strong>${nw.cc}%</strong><span class="m">L:${nw.cLow}% M:${nw.cMid}% H:${nw.cHigh}%</span></div>
+      <div class="wx-stat">${S('विज़िबिलिटी','Visibility')}<strong>${nw.minVis}–${nw.avgVis} km</strong><span class="m">${nw.minVis<3?S('कोहरा संभव','Fog likely'):S('साफ़ दृश्यता','Good clarity')}</span></div>
+      <div class="wx-stat">${S('तापमान / नमी','Temp / Humidity')}<strong>${nw.minT}–${nw.maxT}°C · ${nw.rh}%</strong><span class="m">${S('ओस अंतर','Dew spread')}: ${nw.minDewSpread}°C</span></div>
+      <div class="wx-stat">${S('हवा / बारिश','Wind / Rain')}<strong>${nw.wind} km/h · ${nw.rainP}%</strong></div>
+      ${aqStat}
+    </div>
+    ${warnings.map(w=>`<div class="warn">${w}</div>`).join('')}
+  </div>`;
+}
+
+function show(k){
+  sel=k;const r=D.days[k],d=new Date(k+'T00:00');
+  const pl=x=>x==='Mo'?S('चाँद','Moon'):S(D.pl[x],PL_EN[x]);
+  const nw=getNightWx(k,r);
+
+  let h=`<h2>${d.getDate()} ${S(MN,MN_EN)[d.getMonth()]} ${d.getFullYear()}</h2>`;
+  h+=renderWeatherBox(k,r,nw);
+  h+=renderSolarBox(k);
+
+  if(EV[k]){
+    const evEq=k==='2027-08-02'
+      ? S('केवल ISO 12312-2 प्रमाणित फ्रंट सोलर फ़िल्टर (130 mm) + फ़ाइंडर बंद','Certified ISO 12312-2 front solar filter (130 mm) + cap finder')
+      : EV[k].en[0].toLowerCase().indexOf('meteor')>=0
+      ? S('बिना टेलीस्कोप (नंगी आँखों से) या 10x50 बाइनोक्युलर; आरामदायक कुर्सी/चटाई','Naked eye (no telescope) or 10x50 binoculars; reclining chair')
+      : S('10 mm + 2x Barlow (130x) या 6 mm आईपीस','10 mm + 2x Barlow (130x) or 6 mm eyepiece');
+    h+=`<div class="box big"><b>★ ${EV[k][L][0]}</b><div>${EV[k][L][1]}</div><div class="eq">🔭 <b>${S('इक्विपमेंट','Equipment')}:</b> ${evEq}</div></div>`;
+  }
+  for(let i=0;i<r.c.length;i++){
+    const c=r.c[i];
+    h+=`<div class="box big"><b>● ${S(`${pl(c[0])} और ${pl(c[1])} पास-पास`,`${pl(c[0])} close to ${pl(c[1])}`)} (${c[2]}°)</b><div class="t">${win([c[3],c[4]])}</div><div class="eq">🔭 <b>130EQ:</b> ${S('32 mm Plössl या स्टॉक 20 mm (वाइड व्यू), या बाइनोक्युलर','32 mm Plössl or stock 20 mm (wide view), or binoculars')}</div></div>`;
+  }
+
+  const allItems=[];
+  const pRows=r.p.slice().sort((a,b)=>a[1]-b[1]).map(p=>{
+    const vis=calcVis(true,p[0],'p',p[5],r.il,0,k,p[3]);
+    const nm=pl(p[0]);
+    allItems.push({nm,pct:vis.pct,t:tm(p[3])});
+    return rowHTML(nm,win(p.slice(1)),best(p.slice(1))+'<br>'+S(TIP[p[0]],TIP_EN[p[0]]),vis,EQ_PL[p[0]][L]);
+  });
+
+  const dsoSections=[];
+  const cats=[['n',S('🌫️ नेबुला','🌫️ Nebulae')],['g',S('🌀 गैलेक्सी','🌀 Galaxies')],['c',S('✨ तारा-गुच्छ (क्लस्टर)','✨ Star clusters')],['d',S('⭐ दोहरे तारे','⭐ Double stars')]];
+  for(let ci=0;ci<cats.length;ci++){
+    const kind=cats[ci][0], title=cats[ci][1];
+    const l=r.o.filter(o=>D.dso[o[0]][1]===kind).sort((a,b)=>a[3]-b[3]);
+    if(!l.length)continue;
+    const rows=l.map(o=>{
+      const idx=o[0], nm=S(D.dso[idx][0],DSO_EN[idx][0]);
+      const vis=calcVis(false,idx,kind,o[5],r.il,o[6],k,o[3]);
+      allItems.push({nm,pct:vis.pct,t:tm(o[3])});
+      const desc=best(o.slice(1))+'<br>'+S(D.dso[idx][2],DSO_EN[idx][1])+(o[6]?'<br>⚠️ '+S('चाँदनी के कारण आज मुश्किल','Hard tonight because of moonlight'):'');
+      return rowHTML(nm,win(o.slice(1)),desc,vis,EQ_DSO[idx][L]);
+    });
+    dsoSections.push(`<h3>${title} (${l.length})</h3><div class="box">${rows.join('')}</div>`);
+  }
+
+  const topPicks=allItems.filter(x=>x.pct>=50).sort((a,b)=>b.pct-a.pct).slice(0,5);
+  if(topPicks.length){
+    h+=`<div class="box"><b>🎯 ${S('इस रात के सबसे अच्छे टार्गेट (दिखने की संभावना के अनुसार)','Best Targets Tonight (by visibility chance)')}</b><div class="picks">${topPicks.map(x=>`<span class="pick-chip"><b>${x.nm}</b> · ${x.pct}% <span class="tag-mini">(${x.t})</span></span>`).join('')}</div></div>`;
+  }else if(nw){
+    h+=`<div class="box"><div class="warn">⚠️ ${S('आज मौसम के कारण ज़्यादातर ऑब्जेक्ट्स की संभावना 50% से कम है। यदि बादलों के बीच जगह बने तो केवल चाँद या चमकीले ग्रह देखें।','Weather pushes most targets below 50% tonight. Watch for brief sucker holes to view only the Moon or bright planets.')}</div></div>`;
+  }
+
+  const ph=S(['अमावस्या','पहली चौथाई','पूर्णिमा','आख़िरी चौथाई'],['New Moon','First Quarter','Full Moon','Last Quarter']);
+  const moonEq=r.il>45
+    ? S('20 mm (पूरा चाँद), 10 mm + 2x Barlow (130x गड्ढे) + Moon/ND फ़िल्टर (चमक कम करने को)','20 mm (full disc), 10 mm + 2x Barlow (130x craters) + Moon/ND filter to cut glare')
+    : S('20 mm या 10 mm (65x) — पतले चाँद पर बिना फ़िल्टर के भी बेहतरीन दृश्य','20 mm or 10 mm (65x) — crisp views even without a Moon filter');
+
+  h+=`<div class="box">
+    <p>🌇 ${S('सूर्यास्त','Sunset')} ${tm(r.ss)} · ${S('सूर्योदय','Sunrise')} ${tm(r.sr)}</p>
+    <p>🌌 ${S('पूरा अंधेरा','Full darkness')}: ${r.dk?win(r.dk):S('नहीं','none')}</p>
+    <p>${moonIcon(r.el)} ${S('चाँद','Moon')} ${r.il}% · ${S('उदय','rises')} ${tm(r.mr)} · ${S('अस्त','sets')} ${tm(r.ms)}${r.ph!=null?' · <b>'+ph[r.ph]+'</b>':''}</p>
+    ${r.el>35&&r.el<150?`<p class="m">${S('आज चाँद के गड्ढे अच्छे दिखेंगे: रोशनी और अंधेरे की सीमा (Terminator) पर देखें।','Good night for lunar craters: look along the light–dark boundary (terminator).')}</p>`:''}
+    ${r.il>2?`<div class="eq">🔭 <b>${S('चाँद हेतु 130EQ','Moon on 130EQ')}:</b> ${moonEq}</div>`:''}
+  </div>`;
+
+  h+=`<h3>🪐 ${S('ग्रह','Planets')}</h3><div class="box">${pRows.length?pRows.join(''):S('आज कोई ग्रह अच्छी स्थिति में नहीं।','No planet is well placed tonight.')}</div>`;
+  h+=dsoSections.join('');
+
+  h+=`<p class="m">${S('समय IST, यमुनानगर (30.13° उ, 77.27° पू) के लिए। *जिन तारीख़ों पर लाइव मौसम (16 दिन से आगे) नहीं है, वहाँ प्रतिशत खगोलीय अनुमान है। डेटा सोर्स: Open-Meteo (ECMWF/NOAA), Copernicus CAMS, NASA SDO, NASA/ESA SOHO व NOAA SWPC।','Times in IST for Yamunanagar (30.13° N, 77.27° E). *Percentages beyond the 16-day forecast are clear-sky astronomical estimates. Data: Open-Meteo (ECMWF/NOAA), Copernicus CAMS, NASA SDO, NASA/ESA SOHO & NOAA SWPC.')}</p>`;
+
+  $('day').innerHTML=h;
+  grid();
+  try{localStorage.setItem('day',k);}catch(e){}
+}
+
+$('day').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-band]');
+  if(!btn)return;
+  activeBand=btn.dataset.band;
+  const b=SOLAR_BANDS.find(x=>x.id===activeBand)||SOLAR_BANDS[0];
+  const img=$('solarImg'), cap=$('solarCap');
+  if(img){
+    delete img.dataset.tried;
+    img.dataset.fb=`${b.fallback}?t=${SOLAR.imgStamp}`;
+    img.src=`${b.url}?t=${SOLAR.imgStamp}`;
+  }
+  if(cap){
+    cap.innerHTML=`${b.cap[L]} <a id="solarHi" class="link-sm" href="${b.hiRes}" target="_blank" rel="noopener">↗ ${S('फ़ुल HD','Full HD')}</a>`;
+  }
+  document.querySelectorAll('[data-band]').forEach(x=>x.classList.toggle('act',x.dataset.band===activeBand));
+});
+
+function lang(l){
+  L=l;try{localStorage.setItem('lang',l);}catch(e){}
+  document.documentElement.lang=l;
+  $('h1').textContent=S('🔭 यमुनानगर आसमान कैलेंडर','🔭 Yamunanagar Sky Calendar');
+  $('sub').textContent=S('AstroMaster 130EQ + लाइव मौसम व सोलर वेदर। तारीख़ पर टैप करें।','For AstroMaster 130EQ + Live Weather & Solar Monitor. Tap a date.');
+  $('key').textContent=S('★ ख़ास इवेंट · ● कंजंक्शन · चाँद का फेज़ · ✨/⛅/☁️ मौसम (16 दिन)','★ Special event · ● Conjunction · Moon phase · ✨/⛅/☁️ Weather (16d)');
+  $('wxRef').textContent=S('🔄 मौसम व सोलर अपडेट','🔄 Refresh Weather & Solar');
+  ['hi','en'].forEach(x=>$(x).setAttribute('aria-pressed',x===l));
+  renderGuide();
+  if(D)show(sel);
+}
+
+$('hi').onclick=()=>lang('hi');
+$('en').onclick=()=>lang('en');
+$('wxRef').onclick=()=>loadAllLive();
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.k);$('day').scrollIntoView({behavior:'smooth'});}});
+function step(n){const d=new Date(cur[0],cur[1]+n,1);cur=[d.getFullYear(),d.getMonth()];grid();}
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+
+fetch('data.json').then(r=>{
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}).then(j=>{
+  D=j;
+  const t=getTodayKey();
+  const k=D.days[t]?t:'2026-12-13';
+  cur=[+k.slice(0,4),+k.slice(5,7)-1];
+  sel=k;
+  lang(L);
+  loadAllLive();
+}).catch(err=>{
+  $('day').innerHTML='<div class="box danger"><b>data.json लोड नहीं हुआ:</b> '+err.message+'</div>';
+});
+</script>
+</body>
+</html>
